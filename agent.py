@@ -12,5 +12,6 @@ root_agent = LlmAgent(
     description='Extract product information and enforces a strict JSON schema for the output',
     instruction="""Extract product infomation and respond with JSON. 
     Format: {"product_name": "name", "price": 999.99, "storage": "128GB"}""",
-    output_schema=ProductInfo
+    output_schema=ProductInfo,
+    output_key="found_product",
 )
