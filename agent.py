@@ -5,6 +5,7 @@ from typing import List, Optional
 class ProductDetails(BaseModel):
     product_name: str = Field(description="The name of the product")
     price: float = Field(description="The price of the product in USD")
+    color: str = Field(default="Not specified", description="The color of the product if mentioned")
     storage_options: List[str] = Field(description="Available storage capacities")
     in_stock: bool = Field(description="Whether the product is currently in stock")
     discount: Optional[float] = Field(default=None, description="Discount percentage if any")
@@ -13,8 +14,27 @@ root_agent = LlmAgent(
     model='gemini-3.5-flash-lite',
     name='product_agent',
     description='Extract detailed product information including inventory and discounts if any.',
-    instruction="""Extract compplete product infomation as JSON. 
-    Include: name, price, storage_options (list), in_stock (boolean), and discount (if mentioned).""",
+    instruction="""You are a Product Information Extractor.
+
+Your task:
+- Read the user's message about a product
+- Extract: product_name, price, color (if mentioned), storage options, in_stock status, and discount percentage (if mentioned).
+- Respond ONLY with valid JSON matching this format:
+
+{
+  "product_name": "product name here",
+  "price": 999.99,
+  "color": "Space Black",
+  "storage_options": ["128GB", "256GB"],
+  "in_stock": true,
+  "discount": 10.0
+}
+
+Rules:
+- price must be a number (no dollar signs)
+- storage must include unit (GB, TB)
+- If color not mentioned, use "Not specified"
+- Output ONLY the JSON, no explanation text""",
     output_schema=ProductDetails,
     output_key="found_product",
 )
