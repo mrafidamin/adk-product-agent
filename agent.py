@@ -1,4 +1,5 @@
 from google.adk.agents import LlmAgent
+from google.genai import types
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
@@ -37,4 +38,10 @@ Rules:
 - Output ONLY the JSON, no explanation text""",
     output_schema=ProductDetails,
     output_key="found_product",
+    generate_content_config=types.GenerateContentConfig(
+        temperature=0.2,
+        max_output_tokens=250,
+        top_p=0.8,
+        top_k=10,
+    )
 )
