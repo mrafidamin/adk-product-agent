@@ -1,8 +1,11 @@
 from google.adk.agents import LlmAgent
+from google.adk.sessions import Session, InMemorySessionService
+from google.adk.runners import Runner
 from google.genai import types
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
+import asyncio
 import os
 import dotenv
 
@@ -43,7 +46,7 @@ root_agent = LlmAgent(
     - Output ONLY the JSON, no explanation text""",
     
     output_schema=ProductDetails,
-    output_key="found_product",
+    output_key="last_product",
 
     generate_content_config=types.GenerateContentConfig(
         temperature=0.2,
@@ -71,3 +74,4 @@ root_agent = LlmAgent(
         ]
     ),
 )
+
