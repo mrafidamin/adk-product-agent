@@ -3,6 +3,11 @@ from google.genai import types
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
+import os
+import dotenv
+
+dotenv.load_dotenv()
+
 class ProductDetails(BaseModel):
     product_name: str = Field(description="The name of the product")
     price: float = Field(description="The price of the product in USD")
@@ -17,41 +22,42 @@ root_agent = LlmAgent(
     description='Extract detailed product information including inventory and discounts if any.',
     instruction="""You are a Product Information Extractor.
 
-Your task:
-- Read the user's message about a product
-- Extract: product_name, price, color (if mentioned), storage options, in_stock status, and discount percentage (if mentioned).
-- Respond ONLY with valid JSON matching this format:
+    Your task:
+    - Read the user's message about a product
+    - Extract: product_name, price, color (if mentioned), storage options, in_stock status, and discount percentage (if mentioned).
+    - Respond ONLY with valid JSON matching this format:
 
-{
-  "product_name": "product name here",
-  "price": 999.99,
-  "color": "Space Black",
-  "storage_options": ["128GB", "256GB"],
-  "in_stock": true,
-  "discount": 10.0
-}
+    {
+    "product_name": "product name here",
+    "price": 999.99,
+    "color": "Space Black",
+    "storage_options": ["128GB", "256GB"],
+    "in_stock": true,
+    "discount": 10.0
+    }
 
-Rules:
-- price must be a number (no dollar signs)
-- storage must include unit (GB, TB)
-- If color not mentioned, use "Not specified"
-- Output ONLY the JSON, no explanation text""",
+    Rules:
+    - price must be a number (no dollar signs)
+    - storage must include unit (GB, TB)
+    - If color not mentioned, use "Not specified"
+    - Output ONLY the JSON, no explanation text""",
+    
     output_schema=ProductDetails,
     output_key="found_product",
+
     generate_content_config=types.GenerateContentConfig(
         temperature=0.2,
         max_output_tokens=250,
         top_p=0.8,
         top_k=10,
-    )
-    strict_config=types.GenerateContentConfig(
+
         safety_settings=[
             types.SafetySetting(
                 category=types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
                 threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE
             ),
             types.SafetySetting(
-                category=types.HarmCategory.HARM_CATEGORY_HARRASSMENT,
+                category=types.HarmCategory.HARM_CATEGORY_HARASSMENT,
                 threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE
             ),
             types.SafetySetting(
@@ -59,9 +65,9 @@ Rules:
                 threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE
             ),
             types.SafetySetting(
-                category=types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT_CONTENT,
+                category=types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
                 threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE
             ),
         ]
-    )
+    ),
 )
